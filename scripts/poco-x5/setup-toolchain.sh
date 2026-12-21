@@ -25,7 +25,7 @@ for t in uv cmake ninja; do
 done
 
 SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
-[ -x "$SDKM" ] || SDKM=$(ls "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | head -1)
+[ -x "$SDKM" ] || SDKM=$(find "$ANDROID_HOME"/cmdline-tools -path "*/bin/sdkmanager" 2>/dev/null | head -1)
 if ! ls -d "$ANDROID_HOME"/ndk/29.* >/dev/null 2>&1; then
   NDK=$("$SDKM" --list 2>/dev/null | grep -oE 'ndk;29\.[0-9.]+' | sort -V | tail -1)
   echo "== $NDK"

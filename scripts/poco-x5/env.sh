@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
+# shellcheck shell=bash
 # Source it:  . scripts/poco-x5/env.sh
 # Environment for building iDroid on this Linux machine and working against the Poco X5 5G
 # (codename moonstone). Every variable can be set beforehand to override it.

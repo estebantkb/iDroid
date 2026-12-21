@@ -12,7 +12,7 @@ mkdir -p "$OUT"
 for f in gpu-probe.log gpu-host.log ikernel.log ikernel.previous.log fwprep.log display-mode; do
   adb exec-out run-as dev.idroid.panel cat "files/$f" > "$OUT/$f" 2>/dev/null || rm -f "$OUT/$f"
 done
-adb shell dumpsys package dev.idroid.panel | grep -m1 versionName | tr -d ' ' > "$OUT/app-version.txt"
+grep -m1 versionName <<<"$(adb shell dumpsys package dev.idroid.panel)" | tr -d ' ' > "$OUT/app-version.txt"
 bash "$HERE/device-info.sh" > "$OUT/device.md"
 adb logcat -d -b main,crash -t 3000 > "$OUT/logcat.txt" 2>/dev/null || true
 echo "$OUT"

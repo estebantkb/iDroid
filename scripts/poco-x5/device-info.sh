@@ -11,6 +11,7 @@ echo "- Android $(p ro.build.version.release) (SDK $(p ro.build.version.sdk)), $
 echo "- Kernel: $(adb shell uname -r | tr -d '\r')"
 echo "- CPU features: $(adb shell grep -m1 Features /proc/cpuinfo | cut -d: -f2- | tr -d '\r')"
 echo "- CPU clusters (cpufreq policies):"
+# shellcheck disable=SC2016  # expanded by the phone's shell, not here
 adb shell 'for p in /sys/devices/system/cpu/cpufreq/policy*; do echo "  - $(basename $p): cpus $(cat $p/related_cpus), max $(($(cat $p/cpuinfo_max_freq)/1000)) MHz"; done' | tr -d '\r'
 echo "- Memory: $(adb shell grep MemTotal /proc/meminfo | awk '{printf "%.1f GB", $2/1048576}')"
 echo "- Free on /data: $(adb shell df -h /data | tail -1 | awk '{print $4}')"
