@@ -1,6 +1,6 @@
 # Cómo trabajamos en la adaptación al Poco X5 5G
 
-Este documento es la guía de desarrollo de **nuestra** rama (`poco-x5`). Las reglas del
+Este documento es la guía de desarrollo de **nuestra** adaptación (ramas `dev`, `test`, `main`). Las reglas del
 proyecto original (`AGENTS.md`, `CONTRIBUTING.md`) siguen valiendo y mandan sobre esto.
 
 ## El método: SDD + TDD + medición
@@ -21,7 +21,7 @@ antemano qué número tiene que mejorar.
 
 1. **Spec.** Copia `specs/000-plantilla.md` → `specs/NNN-tema.md`. Rellena problema, evidencia
    (logs, números), hipótesis, criterio de aceptación y plan de pruebas. Estado `propuesta`.
-2. **Rama.** Sale de `poco-x5`: `feat/NNN-tema`, `fix/NNN-tema` o `perf/NNN-tema`.
+2. **Rama.** `scripts/poco-x5/new-branch.sh feature|fix|perf NNN tema` (sale de `dev`).
 3. **Test primero.** Escribe el test (o el script de medición) que hoy falla o da el número
    malo. Haz commit de él solo si el arnés lo admite en rojo; si no, en el mismo commit que el arreglo.
 4. **Código mínimo** hasta que el test pase. Después refactoriza con el test en verde.
@@ -30,10 +30,11 @@ antemano qué número tiene que mejorar.
    `baseline/`.
 6. **Commit firmado** (`git commit -s`), mensaje al estilo del proyecto: `área: qué hace, en
    presente` (p. ej. `gpu: emulate 16-bit storage buffer access when the device lacks it`).
-7. **PR al fork** (`estebantkb/iDroid`, base `poco-x5`), con la spec enlazada. La spec pasa a
-   `hecha` con el resultado medido.
+7. **PR a `dev`** con `gh pr create --base dev --template poco-x5.md`; el CI tiene que
+   pasar; merge con squash. La spec pasa a `hecha` con el resultado medido. Después `dev → test`
+   (se prueba en el teléfono) y `test → main` ([RAMAS.md](RAMAS.md)).
 8. **¿Es general?** Si el arreglo sirve a más teléfonos (casi siempre en GPU), se propone a
-   `tiann/iDroid` desde una rama basada en `main`, con su plantilla de PR.
+   `tiann/iDroid` desde una rama basada en `upstream/main`, con su plantilla de PR.
 
 ## Definición de "hecho"
 
@@ -47,11 +48,9 @@ antemano qué número tiene que mejorar.
   general no es posible.
 
 ## Ramas
-
-- `main`: espejo de `tiann/iDroid`. Nunca se hace commit aquí. `scripts/poco-x5/sync-upstream.sh`
-  la actualiza y fusiona en `poco-x5`.
-- `poco-x5`: nuestra rama de integración, siempre compilable.
-- `feat/*`, `fix/*`, `perf/*`: cortas, una spec cada una.
+`main` (estable) ← `test` (probado en el teléfono) ← `dev` (integración) ← `feature/*`, `fix/*`,
+`perf/*`, `docs/*`, `chore/*`, `ci/*`. Upstream entra en `dev` por `chore/sync-upstream-*`.
+Todo por PR y con el CI en verde. Detalle y comandos: [RAMAS.md](RAMAS.md).
 
 ## Idioma
 

@@ -1,6 +1,6 @@
 # 0002 — Fork y ramas
 
-- **Fecha:** 2026-12-21 · **Estado:** aceptada
+- **Fecha:** 2026-12-21 · **Estado:** sustituida por [0004](0004-ramas-main-test-dev.md) (el fork sigue igual; cambian las ramas)
 
 ## Decisión
 - Fork en `github.com/estebantkb/iDroid`; `upstream` = `tiann/iDroid`.
