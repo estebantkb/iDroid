@@ -1,0 +1,65 @@
+# Cómo trabajamos en la adaptación al Poco X5 5G
+
+Este documento es la guía de desarrollo de **nuestra** rama (`poco-x5`). Las reglas del
+proyecto original (`AGENTS.md`, `CONTRIBUTING.md`) siguen valiendo y mandan sobre esto.
+
+## El método: SDD + TDD + medición
+
+Elegimos una combinación en lugar de un solo método, porque el proyecto tiene tres tipos de
+trabajo distintos:
+
+| Tipo de trabajo | Método | Por qué |
+| --- | --- | --- |
+| Decidir *qué* cambiar (GPU, CPU, memoria) | **SDD**, Spec-Driven Development | Cada cambio toca un sistema enorme (kernel, GPU, firmware). Escribir primero el problema, la evidencia y el criterio de aceptación evita programar a ciegas y deja rastro de por qué se hizo. |
+| Cambiar código con lógica comprobable | **TDD**, Test-Driven Development | El proyecto ya tiene arneses: `tests/host/` (unitarios de ikernel en el móvil), `gpu/tests/`, `tests/guest/`, `tests/abi/`, `scripts/test_*.py`. Test rojo → código → verde → refactor. |
+| Optimizar rendimiento | **Medición** (benchmark antes/después) | En rendimiento, un test de "pasa/no pasa" no basta: hay que medir. Sin un número de antes y otro de después, una optimización no se acepta. |
+
+No usamos un "ODD" formal; lo que más se le parece aquí es la parte de medición: definir de
+antemano qué número tiene que mejorar.
+
+## El ciclo de cada cambio
+
+1. **Spec.** Copia `specs/000-plantilla.md` → `specs/NNN-tema.md`. Rellena problema, evidencia
+   (logs, números), hipótesis, criterio de aceptación y plan de pruebas. Estado `propuesta`.
+2. **Rama.** Sale de `poco-x5`: `feat/NNN-tema`, `fix/NNN-tema` o `perf/NNN-tema`.
+3. **Test primero.** Escribe el test (o el script de medición) que hoy falla o da el número
+   malo. Haz commit de él solo si el arnés lo admite en rojo; si no, en el mismo commit que el arreglo.
+4. **Código mínimo** hasta que el test pase. Después refactoriza con el test en verde.
+5. **Prueba en el teléfono real**: `scripts/poco-x5/collect-logs.sh NNN` y, si es GPU,
+   `python3 -I scripts/poco-x5/gpu_floor.py`. Guarda el resumen (no los logs crudos) en
+   `baseline/`.
+6. **Commit firmado** (`git commit -s`), mensaje al estilo del proyecto: `área: qué hace, en
+   presente` (p. ej. `gpu: emulate 16-bit storage buffer access when the device lacks it`).
+7. **PR al fork** (`estebantkb/iDroid`, base `poco-x5`), con la spec enlazada. La spec pasa a
+   `hecha` con el resultado medido.
+8. **¿Es general?** Si el arreglo sirve a más teléfonos (casi siempre en GPU), se propone a
+   `tiann/iDroid` desde una rama basada en `main`, con su plantilla de PR.
+
+## Definición de "hecho"
+
+- Spec actualizada con el resultado real.
+- Tests nuevos o actualizados, en verde: los nuestros (`python3 -I scripts/poco-x5/test_gpu_floor.py`)
+  y los del área tocada.
+- Probado en el Poco X5 5G, con evidencia en `baseline/`.
+- Cabecera `SPDX-License-Identifier` en cada archivo nuevo y `Signed-off-by` en cada commit.
+- Nada de Apple en el repositorio: ni firmware, ni librerías, ni logs con rutas de datos privados.
+- Sin interruptores "si es un Poco" en el código, salvo que la spec demuestre que un arreglo
+  general no es posible.
+
+## Ramas
+
+- `main`: espejo de `tiann/iDroid`. Nunca se hace commit aquí. `scripts/poco-x5/sync-upstream.sh`
+  la actualiza y fusiona en `poco-x5`.
+- `poco-x5`: nuestra rama de integración, siempre compilable.
+- `feat/*`, `fix/*`, `perf/*`: cortas, una spec cada una.
+
+## Idioma
+
+- Documentación de la adaptación (`docs/poco-x5/`): español.
+- Código, comentarios, commits y todo lo que pueda ir a upstream: inglés, como el proyecto.
+
+## Qué no hacer
+
+- Commitear `work/` o `build/` (están en `.gitignore`; ahí van logs crudos y compilaciones).
+- Publicar un APK modificado sin cambiar nombre, paquete e icono (`TRADEMARKS.md`).
+- Mencionar al mantenedor de upstream para pedir revisión (`AGENTS.md`).
