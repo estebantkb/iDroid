@@ -1,0 +1,179 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+# CI of the Poco X5 5G fork (docs/poco-x5/RAMAS.md). Upstream's own workflows are disabled in
+# the fork (scripts/poco-x5/github-setup.sh): they need a Mac runner, OpenAI keys or upstream's
+# site. This one runs what needs neither a Mac, a device nor the firmware, reusing upstream's
+# scripts so a change that passes here also passes there:
+#   flow        a pull request goes feature/fix/perf/docs/chore/ci → dev → test → main
+#               (hotfix/* may go to main or test as well)
+#   hygiene     the scripts' unit tests, ours, shellcheck, and upstream's check-pr-hygiene.py
+#               (DCO sign-off, SPDX headers, gpu/patches/ series); the commit checks run on
+#               pull requests into dev, where new commits enter (a promotion's merge commits
+#               are GitHub's and carry no sign-off)
+#   ikernel     ikernel for Android with NDK 29, kept as an artifact to try on the phone
+#   host-build  ikernel's host tests, built for arm64
+#   fwprep      go vet and go test of tools/fwprep
+#   host-tests  the host tests and an ikernel probe on an arm64 Linux runner (IDROID_TARGET=local)
+# No paths filter: every job reports on every run, so all of them can be required checks.
+name: Poco X5 CI
+
+on:
+  pull_request:
+    branches: [dev, test, main]
+  push:
+    branches: [dev, test, main]
+  workflow_dispatch:
+
+concurrency:
+  group: poco-x5-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NDK_VERSION: 29.0.14206865
+
+jobs:
+  flow:
+    name: Branch flow
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Source branch allowed into the target
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.base_ref }}
+          HEAD: ${{ github.head_ref }}
+        run: |
+          case "$BASE:$HEAD" in
+            main:test | main:hotfix/*) ;;
+            test:dev | test:hotfix/*) ;;
+            dev:feature/* | dev:fix/* | dev:perf/* | dev:docs/* | dev:chore/* | dev:ci/* | dev:hotfix/*) ;;
+            *)
+              echo "::error::'$HEAD' cannot be merged into '$BASE': see docs/poco-x5/RAMAS.md"
+              exit 1 ;;
+          esac
+          echo "$HEAD → $BASE: allowed"
+
+  hygiene:
+    name: Hygiene
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Upstream's script tests
+        run: python3 -m unittest discover -s scripts -p 'test_*.py'
+      - name: Poco X5 script tests
+        run: python3 -I scripts/poco-x5/test_gpu_floor.py -v
+      - name: Shell scripts
+        run: |
+          for f in scripts/poco-x5/*.sh; do bash -n "$f"; done
+          shellcheck -x -P scripts/poco-x5 scripts/poco-x5/*.sh
+      - name: DCO, SPDX and gpu/patches (upstream's check)
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [ "$EVENT" = pull_request ] && [ "$BASE_REF" = dev ]; then
+            # The checkout is GitHub's merge commit: HEAD^1 is dev, HEAD^2 the pull request's head.
+            if [ "$(git rev-parse -q --verify HEAD^2 2>/dev/null || true)" = "$PR_HEAD_SHA" ]; then
+              python3 scripts/check-pr-hygiene.py --base HEAD^1 --head HEAD^2
+            else
+              python3 scripts/check-pr-hygiene.py --base "origin/$BASE_REF" --head "$PR_HEAD_SHA"
+            fi
+          else
+            python3 scripts/check-pr-hygiene.py --patches-only
+          fi
+
+  ikernel:
+    name: ikernel
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: NDK
+        run: |
+          NDK="$ANDROID_HOME/ndk/$NDK_VERSION"
+          [ -d "$NDK" ] || yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$NDK_VERSION" >/dev/null
+          test -d "$NDK"
+          echo "ANDROID_NDK=$NDK" >> "$GITHUB_ENV"
+          command -v ninja >/dev/null || { sudo apt-get update -q && sudo apt-get install -y -q ninja-build; }
+      - name: Build
+        run: scripts/build.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ikernel
+          path: build/android/ikernel
+          retention-days: 14
+          if-no-files-found: error
+
+  host-build:
+    name: Host tests build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: NDK
+        run: |
+          NDK="$ANDROID_HOME/ndk/$NDK_VERSION"
+          [ -d "$NDK" ] || yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$NDK_VERSION" >/dev/null
+          test -d "$NDK"
+          echo "ANDROID_NDK=$NDK" >> "$GITHUB_ENV"
+      - name: Build
+        run: scripts/test-host.sh build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: host-tests
+          path: build/host/
+          retention-days: 3
+          if-no-files-found: error
+
+  fwprep:
+    name: fwprep
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: tools/fwprep/go.mod
+          cache-dependency-path: tools/fwprep/go.sum
+      - name: go vet and test
+        working-directory: tools/fwprep
+        run: |
+          ./with-apfs.sh vet ./...
+          ./with-apfs.sh test ./...
+
+  host-tests:
+    name: Host tests (arm64)
+    needs: [ikernel, host-build]
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    env:
+      IDROID_TARGET: local
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: ikernel
+          path: build/android
+      - uses: actions/download-artifact@v8
+        with:
+          name: host-tests
+          path: build/host
+      - name: Host tests
+        run: |
+          chmod -R u+x build/android build/host
+          scripts/test-host.sh 2>&1 | tee host-tests.log
+          grep -q '^done$' host-tests.log
+      - name: Probe ikernel on an empty root
+        run: |
+          mkdir -p work/local/root
+          set +e
+          build/android/ikernel --root work/local/root --panel-port 0 --log load,missing /usr/local/bin/hello
+          echo "empty root: exit $?"
+          exit 0
