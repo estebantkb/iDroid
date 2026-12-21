@@ -22,10 +22,12 @@ done
 echo "== workflows de upstream: desactivados"
 for wf in apk.yml cache-prune.yml docker.yml gpu-patches.yml issues.yml pr-hygiene.yml pr-review.yml site.yml test.yml; do
   state=$(gh api "repos/$REPO/actions/workflows/$wf" --jq .state 2>/dev/null || echo missing)
+  # disabled_fork is GitHub's own and can lift (when the default branch changes, for one):
+  # only disabled_manually stays.
   case $state in
-    active) gh api -X PUT "repos/$REPO/actions/workflows/$wf/disable" --silent && echo "  $wf: disabled" ;;
+    disabled_manually) echo "  $wf: $state" ;;
     missing) echo "  $wf: not on GitHub" ;;
-    *) echo "  $wf: $state" ;;
+    *) gh api -X PUT "repos/$REPO/actions/workflows/$wf/disable" --silent && echo "  $wf: disabled ($state before)" ;;
   esac
 done
 

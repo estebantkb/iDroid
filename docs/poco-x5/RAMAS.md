@@ -64,7 +64,7 @@ scripts de `scripts/poco-x5/`.
 ### Una sola vez: crear las ramas y configurar GitHub
 ```sh
 cd ~/Escritorio/shit/IDROID
-git fetch origin upstream
+git fetch --multiple origin upstream
 git branch -m poco-x5 dev                 # nuestra rama de trabajo pasa a ser dev
 git push -u origin dev
 git branch test origin/main               # test y main empiezan donde está main hoy
