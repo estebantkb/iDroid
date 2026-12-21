@@ -49,7 +49,7 @@ ramas tendrían historias distintas y cada promoción o sync daría conflictos.
 | Check | Qué hace |
 | --- | --- |
 | Branch flow | Origen y destino del PR permitidos |
-| Hygiene | Tests de scripts de upstream y nuestros, shellcheck, `check-pr-hygiene.py` (firma DCO, SPDX, serie de parches de GPU) |
+| Hygiene | Tests de scripts de upstream y nuestros, shellcheck, `check-pr-hygiene.py` (firma DCO, SPDX, serie de parches de GPU), `check_commits.py` (commits con `EN:` y `ES:`) |
 | ikernel | Compila `ikernel` con NDK 29; queda como artefacto descargable 14 días |
 | Host tests build | Compila los tests de host |
 | fwprep | `go vet` y `go test` de `tools/fwprep` |
@@ -72,6 +72,7 @@ git push -u origin test
 git branch --set-upstream-to=origin/main main
 scripts/poco-x5/github-setup.sh           # workflows, ajustes, etiquetas, reglas, dev por defecto
 gh repo set-default estebantkb/iDroid      # ¡importante! si no, gh pr create puede abrir el PR en tiann/iDroid
+git config commit.template scripts/poco-x5/commit-template.txt   # plantilla EN/ES para git commit
 ```
 
 ### Cada tarea (feature, fix, perf)
@@ -79,7 +80,7 @@ gh repo set-default estebantkb/iDroid      # ¡importante! si no, gh pr create p
 scripts/poco-x5/new-branch.sh perf 003 frame-threads-a78   # → perf/003-frame-threads-a78 desde dev
 # ... spec, test en rojo, código, test en verde, prueba en el teléfono ...
 git add -p
-git commit -s -m "gpu: pin the hottest frame threads on 2 P-core SoCs"
+git commit -s          # abre la plantilla: asunto + secciones EN: y ES:
 git push -u origin perf/003-frame-threads-a78
 gh pr create --base dev --template poco-x5.md --label area/perf --label spec
 gh pr checks --watch                       # esperar el CI

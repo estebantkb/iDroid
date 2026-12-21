@@ -10,7 +10,9 @@ Adaptación y optimización de [iDroid](https://github.com/tiann/iDroid) para el
 - ✅ Compilación desde fuente en Linux comprobada (`ikernel` con NDK 29).
 - ✅ GPU: con la v0.11.0 iOS dibuja por GPU con Turnip (upstream #3061 resolvió la
   [spec 002](specs/002-adreno-619-storage16.md)).
-- ⏳ Rendimiento: los hilos de fotograma no se fijan a los A78 → [spec 003](specs/003-hilos-de-frame-en-los-a78.md) (medir primero).
+- ⏳ Rendimiento, por medir: hilos de fotograma en los A78 ([003](specs/003-hilos-de-frame-en-los-a78.md)),
+  `FJCVTZS`/SHA3 sin trampa ([004](specs/004-jscvt-sha3-sin-trampa.md)), Turnip con UBWC y RenderBox
+  en GPU ([005](specs/005-turnip-ubwc-renderbox.md)). Origen: [INVESTIGACION-FORKS.md](INVESTIGACION-FORKS.md).
 
 ## Empezar a trabajar
 ```sh
@@ -29,6 +31,8 @@ scripts/poco-x5/github-setup.sh       # (re)aplicar la configuración de GitHub
 | Archivo | Para qué |
 | --- | --- |
 | [RAMAS.md](RAMAS.md) | Ramas, PRs, CI y todos los comandos de git/gh |
+| [INVESTIGACION-FORKS.md](INVESTIGACION-FORKS.md) | Qué hacen otras adaptaciones de iDroid y qué tomamos |
+| [CHANGELOG.md](CHANGELOG.md) | Cambios por versión, en inglés y español |
 | [METODOLOGIA.md](METODOLOGIA.md) | Cómo trabajamos: SDD + TDD + medición, ciclo, definición de hecho, ramas |
 | [device.md](device.md) | Datos medidos del teléfono y qué implican |
 | [specs/](specs/) | Una spec por cambio (`000-plantilla.md` para empezar una) |
@@ -39,8 +43,10 @@ scripts/poco-x5/github-setup.sh       # (re)aplicar la configuración de GitHub
 1. ✅ Diagnóstico con el APK oficial (spec 001).
 2. Compilar desde fuente y reproducir (`ikernel` ya compila; falta `gpu-host` y el APK con GPU).
 3. ✅ GPU en la Adreno 619 (spec 002, resuelta por upstream).
-4. Rendimiento: medir línea base de FPS; hilos en los A78 (spec 003), 60/120 Hz, memoria, temperatura.
-5. Mantenimiento: `sync-upstream.sh` cada semana; proponer a upstream lo que sea general.
+4. Rendimiento, de lo más barato a lo más caro: modos de Turnip/RenderBox/Game Turbo (005, sin
+   código), hilos en los A78 (003), `FJCVTZS`/SHA3 (004), 60/90/120 Hz (007), memoria, temperatura.
+5. App propia `dev.idroid.panel.poco` cuando haya que tocar Java (006, decisión 0003).
+6. Mantenimiento: `sync-upstream.sh` cada semana; proponer a upstream lo que sea general.
 
 ## Limitaciones conocidas
 - Las piezas que corren dentro de iOS (`guest/*`, bundle Metal) se compilan solo con macOS +

@@ -28,13 +28,37 @@ antemano qué número tiene que mejorar.
 5. **Prueba en el teléfono real**: `scripts/poco-x5/collect-logs.sh NNN` y, si es GPU,
    `python3 -I scripts/poco-x5/gpu_floor.py`. Guarda el resumen (no los logs crudos) en
    `baseline/`.
-6. **Commit firmado** (`git commit -s`), mensaje al estilo del proyecto: `área: qué hace, en
-   presente` (p. ej. `gpu: emulate 16-bit storage buffer access when the device lacks it`).
+6. **Commit firmado y bilingüe** (`git commit -s`, ver "Commits" abajo).
 7. **PR a `dev`** con `gh pr create --base dev --template poco-x5.md`; el CI tiene que
    pasar; merge con squash. La spec pasa a `hecha` con el resultado medido. Después `dev → test`
    (se prueba en el teléfono) y `test → main` ([RAMAS.md](RAMAS.md)).
 8. **¿Es general?** Si el arreglo sirve a más teléfonos (casi siempre en GPU), se propone a
    `tiann/iDroid` desde una rama basada en `upstream/main`, con su plantilla de PR.
+
+## Commits
+
+Cada commit dice con claridad qué se hizo, **en inglés y en español** (el CI lo comprueba con
+`scripts/poco-x5/check_commits.py` en los PR hacia `dev`). La plantilla
+`scripts/poco-x5/commit-template.txt` se activa una vez con
+`git config commit.template scripts/poco-x5/commit-template.txt`.
+
+```
+gpu: pin the hottest frame threads on 2 P-core SoCs        ← asunto en inglés, ≤ 72, presente
+
+EN: Why and what, in English. What was measured or tested.  ← qué y por qué
+
+ES: Por qué y qué, en español. Qué se midió o probó.       ← lo mismo, en español
+
+Refs: docs/poco-x5/specs/003-hilos-de-frame-en-los-a78.md  ← opcional
+Signed-off-by: Nombre <correo>                              ← lo pone git commit -s
+```
+
+- Asunto con el formato del proyecto: `área: qué hace` (`gpu:`, `kernel:`, `app:`, `fwprep:`,
+  `docs:`, `ci:`, `poco-x5:` para nuestras herramientas).
+- Un commit, un cambio lógico. Tests y código del mismo cambio, juntos.
+- Al proponer algo a tiann/iDroid, el mensaje va solo en inglés (su convención): se quita la
+  sección `ES:` al hacer `cherry-pick`.
+- Los merges de sincronización con upstream no se comprueban (los commits de upstream son suyos).
 
 ## Definición de "hecho"
 
