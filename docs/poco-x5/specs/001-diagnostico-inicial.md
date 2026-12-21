@@ -1,6 +1,6 @@
 # 001 — Diagnóstico inicial del Poco X5 5G
 
-- **Estado:** hecha (falta repetirla con la v0.11.0, ver "Pendiente")
+- **Estado:** hecha
 - **Rama:** poco-x5
 - **Área:** todas
 - **¿Candidata a upstream?** No; sus datos pueden ir a un issue de compatibilidad.
@@ -39,7 +39,10 @@ La CPU, el kernel y la memoria cumplen. El bloqueo es la GPU, y el camino más c
 Turnip, al que le falta una sola característica. Sigue en
 [002-adreno-619-storage16.md](002-adreno-619-storage16.md).
 
-## Pendiente
-- Repetir con la v0.11.0 instalada el 2026-12-20: abrir la app, dejar que arranque y ejecutar
-  `scripts/poco-x5/collect-logs.sh v0.11` + `gpu_floor.py`. Turnip pudo cambiar entre versiones.
-- Medir el arranque por CPU (tiempo hasta el Home) como primera línea base de rendimiento.
+## Repetición con la v0.11.0 (2026-12-21)
+- Turnip aceptado: iOS dibuja por GPU (ver spec 002, resultado).
+- Nuevo hallazgo: `gpu-host: the CPU placement: none (the P set is 2 of 8 CPUs: fewer than four)`
+  → spec [003](003-hilos-de-frame-en-los-a78.md).
+- La pantalla de la app va a `live refresh 60.0 Hz`, aunque el panel admite 120 Hz.
+- Modo de pantalla de iOS: `1170x2598@3`.
+- Pendiente para la línea base de rendimiento: FPS y tiempos de fotograma (spec 003).

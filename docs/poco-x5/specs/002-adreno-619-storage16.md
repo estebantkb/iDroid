@@ -1,7 +1,7 @@
 # 002 — GPU en la Adreno 619: Turnip sin `storageBuffer16BitAccess`
 
-- **Estado:** propuesta
-- **Rama:** feat/002-adreno619-storage16
+- **Estado:** hecha por upstream (no hizo falta código nuestro)
+- **Rama:** ninguna
 - **Área:** gpu
 - **¿Candidata a upstream?** Sí. El arreglo serviría a toda Adreno 6xx gen1 (615/616/618/619:
   Snapdragon 695, 750G, 732G, 720G…) y a cualquier driver sin 16-bit storage.
@@ -66,5 +66,11 @@ dejar **C** como plan B. Registrar la decisión final en `decisions/`.
   PanVK and libadrenotools" de `.github/workflows/apk.yml`).
 - Decisión 0003 (firma y paquete) resuelta antes de instalar un APK propio.
 
-## Resultado
-(pendiente)
+## Resultado (2026-12-21)
+Upstream resolvió esto con la alternativa **A** antes de que empezáramos:
+`c713573b gpu: make 16-bit storage optional for Adreno 6xx (#3061)`
+(`gpu/patches/metal2vulkan/16-bit-storage-buffer-access-leaves-the-floor-Adreno.patch`).
+Con la v0.11.0 instalada, `gpu-host.log` muestra el driver del sistema rechazado y Turnip aceptado
+(`gpu-host: listening on`), y logcat dice `the GPU's host is up (Turnip, YES)`.
+`gpu_floor.py` da `Taken: Turnip (libvulkan_freedreno.so)`. iOS dibuja por GPU.
+Lección: antes de abrir una spec, `sync-upstream.sh` y buscar en `git log -S` si ya está hecho.

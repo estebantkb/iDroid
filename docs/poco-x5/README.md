@@ -3,13 +3,13 @@
 Adaptación y optimización de [iDroid](https://github.com/tiann/iDroid) para el Poco X5 5G
 (Snapdragon 695, Adreno 619). Fork: `github.com/estebantkb/iDroid`, rama `poco-x5`.
 
-## Estado (2026-12-21)
+## Estado (2026-12-21, v0.11.0)
 - ✅ Fork, ramas, estructura, scripts y skill de desarrollo listos.
 - ✅ CPU, kernel, memoria y almacenamiento cumplen los requisitos ([device.md](device.md)).
 - ✅ Compilación desde fuente en Linux comprobada (`ikernel` con NDK 29).
-- ❌ GPU: los tres drivers son rechazados; iOS dibuja por CPU. Turnip está a **una**
-  característica (`storageBuffer16BitAccess`) → [spec 002](specs/002-adreno-619-storage16.md).
-- ⏳ Repetir el diagnóstico con la v0.11.0 ([spec 001](specs/001-diagnostico-inicial.md), "Pendiente").
+- ✅ GPU: con la v0.11.0 iOS dibuja por GPU con Turnip (upstream #3061 resolvió la
+  [spec 002](specs/002-adreno-619-storage16.md)).
+- ⏳ Rendimiento: los hilos de fotograma no se fijan a los A78 → [spec 003](specs/003-hilos-de-frame-en-los-a78.md) (medir primero).
 
 ## Empezar a trabajar
 ```sh
@@ -17,7 +17,7 @@ Adaptación y optimización de [iDroid](https://github.com/tiann/iDroid) para el
 scripts/poco-x5/check-toolchain.sh    # qué falta en esta máquina
 scripts/poco-x5/setup-toolchain.sh    # instala lo que no necesita root
 scripts/poco-x5/collect-logs.sh       # logs del teléfono → work/poco-x5/
-python3 -I scripts/poco-x5/gpu_floor.py   # qué le falta a cada driver de GPU
+python3 -I scripts/poco-x5/gpu_floor.py   # qué driver de GPU se usa y qué les falta a los otros
 python3 -I scripts/poco-x5/test_gpu_floor.py
 scripts/poco-x5/sync-upstream.sh      # traer cambios de tiann/iDroid
 ```
@@ -32,10 +32,10 @@ scripts/poco-x5/sync-upstream.sh      # traer cambios de tiann/iDroid
 | [baseline/](baseline/) | Resultados medidos (resúmenes; los logs crudos van a `work/`) |
 
 ## Hoja de ruta
-1. Diagnóstico con el APK oficial (hecho con datos del 2026-12-17; repetir con v0.11.0).
-2. Compilar desde fuente y reproducir (`ikernel` ya compila; falta el APK completo con GPU).
-3. GPU en la Adreno 619 (spec 002).
-4. Rendimiento: hilos en los A78, tasa de refresco, memoria, temperatura.
+1. ✅ Diagnóstico con el APK oficial (spec 001).
+2. Compilar desde fuente y reproducir (`ikernel` ya compila; falta `gpu-host` y el APK con GPU).
+3. ✅ GPU en la Adreno 619 (spec 002, resuelta por upstream).
+4. Rendimiento: medir línea base de FPS; hilos en los A78 (spec 003), 60/120 Hz, memoria, temperatura.
 5. Mantenimiento: fusionar upstream cada semana; proponer a upstream lo que sea general.
 
 ## Limitaciones conocidas
