@@ -71,6 +71,7 @@ git branch test origin/main               # test y main empiezan donde está mai
 git push -u origin test
 git branch --set-upstream-to=origin/main main
 scripts/poco-x5/github-setup.sh           # workflows, ajustes, etiquetas, reglas, dev por defecto
+gh repo set-default estebantkb/iDroid      # ¡importante! si no, gh pr create puede abrir el PR en tiann/iDroid
 ```
 
 ### Cada tarea (feature, fix, perf)
