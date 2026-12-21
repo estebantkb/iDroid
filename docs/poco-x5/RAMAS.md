@@ -64,13 +64,14 @@ scripts de `scripts/poco-x5/`.
 ### Una sola vez: crear las ramas y configurar GitHub
 ```sh
 cd ~/Escritorio/shit/IDROID
-git fetch origin upstream
+git fetch --multiple origin upstream
 git branch -m poco-x5 dev                 # nuestra rama de trabajo pasa a ser dev
 git push -u origin dev
 git branch test origin/main               # test y main empiezan donde está main hoy
 git push -u origin test
 git branch --set-upstream-to=origin/main main
 scripts/poco-x5/github-setup.sh           # workflows, ajustes, etiquetas, reglas, dev por defecto
+gh repo set-default estebantkb/iDroid      # ¡importante! si no, gh pr create puede abrir el PR en tiann/iDroid
 ```
 
 ### Cada tarea (feature, fix, perf)

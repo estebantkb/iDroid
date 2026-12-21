@@ -11,7 +11,9 @@ usage() { sed -n '3,8p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
 [ $# -ge 2 ] || usage
 type=$1; shift
 case $type in
-  feature|fix|perf) [ $# -eq 2 ] && [[ $1 =~ ^[0-9]{3}$ ]] || { echo "$type necesita número de spec (NNN) y slug" >&2; usage; }
+  feature|fix|perf) if [ $# -ne 2 ] || ! [[ $1 =~ ^[0-9]{3}$ ]]; then
+                      echo "$type necesita número de spec (NNN) y slug" >&2; usage
+                    fi
                     name="$type/$1-$2"
                     ls docs/poco-x5/specs/"$1"-*.md >/dev/null 2>&1 || echo "aviso: no hay spec docs/poco-x5/specs/$1-*.md: créala desde 000-plantilla.md" >&2 ;;
   docs|chore|ci|hotfix) [ $# -eq 1 ] || usage; name="$type/$1" ;;
