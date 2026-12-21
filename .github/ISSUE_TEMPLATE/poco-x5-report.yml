@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: "Poco X5 5G: problema o medida / issue or measurement"
+description: "Algo que falla o se puede mejorar en el Poco X5 5G / Something broken or slow on the Poco X5 5G"
+labels: ["spec"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: "Qué pasa / What happens"
+      description: "Qué hiciste, qué esperabas y qué pasó / What you did, expected and got"
+    validations:
+      required: true
+  - type: textarea
+    id: device
+    attributes:
+      label: "Dispositivo / Device"
+      description: "Salida de / Output of: scripts/poco-x5/device-info.sh"
+      render: markdown
+    validations:
+      required: true
+  - type: textarea
+    id: gpu
+    attributes:
+      label: "GPU"
+      description: "Salida de / Output of: python3 -I scripts/poco-x5/gpu_floor.py"
+      render: text
+  - type: textarea
+    id: numbers
+    attributes:
+      label: "Medidas / Measurements"
+      description: "FPS, tiempos, temperatura, si aplica (sin logs crudos: nombran redes y apps) / FPS, times, temperature (no raw logs: they name networks and apps)"
+  - type: input
+    id: version
+    attributes:
+      label: "Versión / Version"
+      description: "iDroid (Ajustes) y commit de dev / iDroid (Settings) and dev commit"
+    validations:
+      required: true
