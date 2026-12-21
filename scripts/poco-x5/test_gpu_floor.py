@@ -40,6 +40,51 @@ class ParseTest(unittest.TestCase):
         self.assertEqual(gpu_floor.parse(["gpu-host: Vulkan through the 1.3 adapter"]), {})
 
 
+QCOM_13 = "reims-vgpu: Adreno (TM) 619: the device is below the runtime's floor: it lacks Vulkan 1.1.128, below 1.3"
+DRIVER = ("libidroid_vulkan: the driver /data/app/~~x==/dev.idroid.panel-y==/lib/arm64/"
+          "libvulkan_freedreno.so")
+# v0.11.0 on the Poco: the system driver is refused, then Turnip is taken.
+V011 = [QCOM_13, "gpu-host: no graphics device (status 5)",
+        "gpu-host: Vulkan through the driver in /data/app/~~x==/dev.idroid.panel-y==/lib/arm64/",
+        DRIVER, "gpu-host: the CPU placement: none", "gpu-host: listening on @dev.idroid.panel.gpu"]
+# 2026-12-17: every driver refused, the 1.3 adapter last.
+OLD = [QCOM_13, "gpu-host: no graphics device (status 5)", DRIVER, TURNIP,
+       "gpu-host: no graphics device (status 5)", "gpu-host: Vulkan through the 1.3 adapter", QCOM,
+       "gpu-host: no graphics device (status 5)"]
+
+
+class AcceptedTest(unittest.TestCase):
+    def test_turnip_taken_after_the_system_driver_is_refused(self):
+        self.assertEqual(gpu_floor.accepted(V011), "Turnip (libvulkan_freedreno.so)")
+
+    def test_none_when_every_driver_is_refused(self):
+        self.assertIsNone(gpu_floor.accepted(OLD))
+
+    def test_system_driver_taken_at_once(self):
+        self.assertEqual(gpu_floor.accepted(["gpu-host: listening on @dev.idroid.panel.gpu"]), "system driver")
+
+    def test_the_adapter_is_named(self):
+        self.assertEqual(gpu_floor.accepted(["gpu-host: Vulkan through the 1.3 adapter",
+                                             "gpu-host: listening on @x"]), "1.3 adapter")
+
+    def test_main_exits_0_when_a_driver_is_taken(self):
+        import tempfile
+        with tempfile.NamedTemporaryFile("w", suffix=".log", delete=False) as f:
+            f.write("\n".join(V011) + "\n")
+        try:
+            self.assertEqual(gpu_floor.main(["gpu_floor.py", f.name]), 0)
+        finally:
+            os.unlink(f.name)
+
+
+class AdapterTest(unittest.TestCase):
+    def test_the_adapter_and_the_system_driver_are_kept_apart(self):
+        got = gpu_floor.parse(OLD)
+        self.assertEqual(sorted(got), ["Adreno (TM) 619", "Adreno (TM) 619 (1.3 adapter)", "Turnip Adreno (TM) 619"])
+        self.assertEqual(got["Adreno (TM) 619"], ["Vulkan 1.1.128, below 1.3"])
+        self.assertEqual(len(got["Adreno (TM) 619 (1.3 adapter)"]), 3)
+
+
 class VerdictTest(unittest.TestCase):
     def test_closest_is_the_driver_missing_fewest(self):
         self.assertEqual(gpu_floor.closest({"A": ["x", "y"], "B": ["z"]}), ("B", ["z"]))
