@@ -1,0 +1,9 @@
+area: what it does, in English, present tense, at most 72 chars
+
+EN: Why and what, in English. What was measured or tested.
+
+ES: Por qué y qué, en español. Qué se midió o probó.
+
+Refs: docs/poco-x5/specs/NNN-....md
+# Áreas: gpu, kernel, app, fwprep, docs, ci, poco-x5. Usa git commit -s (Signed-off-by).
+# El CI rechaza un commit sin las secciones EN: y ES: (scripts/poco-x5/check_commits.py).

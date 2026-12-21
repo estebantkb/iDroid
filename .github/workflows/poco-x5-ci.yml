@@ -9,7 +9,8 @@
 #   hygiene     the scripts' unit tests, ours, shellcheck, and upstream's check-pr-hygiene.py
 #               (DCO sign-off, SPDX headers, gpu/patches/ series); the commit checks run on
 #               pull requests into dev, where new commits enter (a promotion's merge commits
-#               are GitHub's and carry no sign-off)
+#               are GitHub's and carry no sign-off), with check_commits.py: every new commit
+#               says what it did in English and Spanish (EN:/ES:), except an upstream sync
 #   ikernel     ikernel for Android with NDK 29, kept as an artifact to try on the phone
 #   host-build  ikernel's host tests, built for arm64
 #   fwprep      go vet and go test of tools/fwprep
@@ -67,7 +68,9 @@ jobs:
       - name: Upstream's script tests
         run: python3 -m unittest discover -s scripts -p 'test_*.py'
       - name: Poco X5 script tests
-        run: python3 -I scripts/poco-x5/test_gpu_floor.py -v
+        run: |
+          python3 -I scripts/poco-x5/test_gpu_floor.py -v
+          python3 -I scripts/poco-x5/test_check_commits.py -v
       - name: Shell scripts
         run: |
           for f in scripts/poco-x5/*.sh; do bash -n "$f"; done
@@ -88,6 +91,13 @@ jobs:
           else
             python3 scripts/check-pr-hygiene.py --patches-only
           fi
+
+      - name: Commit messages in English and Spanish
+        if: github.event_name == 'pull_request' && github.base_ref == 'dev' && !startsWith(github.head_ref, 'chore/sync-upstream-')
+        env:
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: python3 -I scripts/poco-x5/check_commits.py "$(git merge-base "$PR_BASE_SHA" "$PR_HEAD_SHA")" "$PR_HEAD_SHA"
 
   ikernel:
     name: ikernel
