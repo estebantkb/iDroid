@@ -11,8 +11,9 @@
 # IKERNEL_ARGS="--log frames": ikernel options for this boot, written one a word to
 # files/ikernel.args (only where the app has none of its own there).
 # The report goes to work/poco-x5/bench/<date>-LABEL.txt (git-ignored) and to stdout; beside it,
-# LABEL.drag1/.drag2 (the drags' whole output), LABEL.png (the screen as the drags start: check
-# that it is the first Home Screen page, not an app) and LABEL.gpu-host.log (the boot's host log).
+# LABEL.drag1/.drag2 (the drags' whole output), LABEL.png and LABEL.after.png (the screen as the
+# drags start and end: check that it is the first Home Screen page, not an app; the report says
+# whether they match, by same_screen.py) and LABEL.gpu-host.log (the boot's host log).
 # Start with iDroid in front on the first Home Screen page, portrait, the phone cool.
 # Examples: scripts/poco-x5/bench-gpu.sh sysmem --env TU_DEBUG=sysmem,noubwc
 #           IKERNEL_ARGS="--log frames" scripts/poco-x5/bench-gpu.sh diag -v
@@ -20,7 +21,7 @@ set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$HERE/../.." && pwd)
 . "$HERE/env.sh"
-[ $# -ge 1 ] || { sed -n '3,19p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
+[ $# -ge 1 ] || { sed -n '3,20p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
 label=$1; shift
 PKG=dev.idroid.panel
 QUIET=${QUIET:-150}
@@ -71,6 +72,15 @@ fi
     tail -6 "$BASE.drag$run"
     sleep 3
   done
+  # A missed drag leaves iOS a page off (Today View on a one-page Home Screen): the numbers are
+  # then another screen's. The drags go and come back, so a good run ends where it began.
+  sleep 2
+  adb exec-out screencap -p > "$BASE.after.png"
+  if python3 -I "$HERE/same_screen.py" "$BASE.png" "$BASE.after.png"; then
+    echo "# drags: VALID (iOS ended on the page it began on)"
+  else
+    echo "# drags: NOT VALID (iOS ended on another page: see $BASE.after.png)"
+  fi
   echo "## GPU over the next full minute of reims-vgpu"
   before=$(adb exec-out run-as "$PKG" cat files/gpu-host.log | grep -ac 'passes over 60.0 s' || true)
   for _ in $(seq 1 40); do
