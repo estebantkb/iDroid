@@ -1,6 +1,6 @@
 # 005 — Turnip en la Adreno 619: UBWC, RenderBox en GPU y modo rendimiento de HyperOS
 
-- **Estado:** en curso (A, B, C y SYSMEM medidos; faltan D, E y la revisión visual de B)
+- **Estado:** en curso (A, B, C y SYSMEM medidos; D medido; faltan E y la revisión visual de B)
 - **Rama:** perf/005-turnip-ubwc-renderbox (solo si hay que cambiar valores por defecto)
 - **Área:** gpu / rendimiento
 - **¿Candidata a upstream?** Sí, si la medida justifica otro valor por defecto para a6xx gen1.
@@ -49,6 +49,7 @@ Parcial, 2026-12-21 (`baseline/2026-12-21-turnip-modes.md`), arrastres del Home 
 - **B. UBWC: 27,1–27,6 FPS, mediana 33,6 ms (+12 % FPS)**: supera el umbral del 10 %. Falta la
   revisión visual (Home, Ajustes, Fotos, Safari) antes de proponerlo por defecto.
 - C. UBWC hint: igual que B.
+- D. UBWC + RenderBox en GPU: sin mejora (mediana igual, p95 peor); RenderBox sigue en la CPU.
 - SYSMEM: ~10 FPS, descartado.
 - La GPU va al 95–97 % al arrastrar (solo backboardd): el límite es la GPU.
 - `gpu/perf/drag.sh` necesita root; se usó `gpu/perf/app-drag.sh`, que da p95, no p99.

@@ -21,6 +21,10 @@ marca la medición como no válida si iOS terminó en otra página.
 | SYSMEM | `sysmem,noubwc` | 9,8 · 10,0 | 84–101 / 192–259 ms | 10,7 s |
 
 - **UBWC: +12 % de FPS y −19 % de mediana** frente a SAFE. El hint no añade nada medible.
+- Repetición de UBWC (otro arranque, 01:43): 27,6 · 27,4 FPS, mediana 33,5 ms, válida. Estable.
+- **D. UBWC + RenderBox en la GPU** (`--system-env RB_DISABLE_GPU=0` en `ikernel.args`, comprobado
+  en la línea de comandos de ikernel): 20,1 · 28,2 FPS, mediana 33,5 ms, p95 108 ms en la primera
+  tanda. Sin mejora sobre UBWC y con riesgo de artefactos: RenderBox se queda en la CPU.
 - **SYSMEM es 2,7× más lento**: 1.680 reinicios de pase por minuto (frente a ~300). Descartado.
 - Las capturas de las cuatro variantes muestran la primera página del Home.
 
@@ -37,6 +41,10 @@ marca la medición como no válida si iOS terminó en otra página.
 | 390 pt @3 = 1170×2598 (por defecto) | 3,04 M | normal |
 | 360 pt @3 = 1080×2400 (exacta a la pantalla) | 2,59 M | falta la hora en la barra de estado; 5.900–13.800 pases/min en reposo (frente a ~2.200); los arrastres fallan y acaban en la vista de widgets (**no válido**) |
 | 360 pt @2 = 720×1600 | 1,15 M | empezó en la vista de widgets (**no válido**) |
+
+Hipótesis descartada: borrar la caché de MobileGestalt antes de arrancar a 1080×2400 (la app solo
+la borra cuando cambia la escala) no devuelve la hora, y los arrastres siguen fallando
+(13,8 · 14,8 FPS, no válido).
 
 Con menos píxeles debería ir más rápido, pero en este build los anchos distintos de 390 pt
 cambian el comportamiento de iOS. Hay que investigarlo aparte antes de usar esta palanca.
